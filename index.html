@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saldo Devedor para PCD</title>
+    <style>
+        :root {
+            --primary-color: #1e3a8a;
+            --primary-hover: #1d4ed8;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-color: #334155;
+            --border-color: #e2e8f0;
+            --success: #15803d;
+            --success-bg: #f0fdf4;
+            --danger: #b91c1c;
+            --danger-bg: #fef2f2;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            border: 1px solid var(--border-color);
+        }
+
+        h1 {
+            color: var(--primary-color);
+            font-size: 24px;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        p.subtitle {
+            text-align: center;
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #475569;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.1);
+        }
+
+        button {
+            width: 100%;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 12px;
+            transition: background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .results-box {
+            margin-top: 24px;
+            padding-top: 20px;
+            border-top: 2px dashed var(--border-color);
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .result-item span.value {
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .alert {
+            margin-top: 16px;
+            padding: 12px 16px;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .alert-success {
+            background-color: var(--success-bg);
+            color: var(--success);
+            border: 1px solid #bbf7d0;
+        }
+
+        .alert-danger {
+            background-color: var(--danger-bg);
+            color: var(--danger);
+            border: 1px solid #fecaca;
+        }
+
+        .alert-warning {
+            background-color: #fffbeb;
+            color: #b45309;
+            border: 1px solid #fef3c7;
+        }
+
+        .footer {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 11px;
+            color: #94a3b8;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>Calculadora de Saldo Devedor</h1>
+        <p class="subtitle">Preencha apenas com as informações que você possui</p>
+
+        <div class="form-group">
+            <label for="parcela">Valor da Parcela (R$)</label>
+            <input type="text" id="parcela" inputmode="numeric" placeholder="0,00">
+        </div>
+
+        <div class="form-group">
+            <label for="prazo">Prazo Restante (Meses)</label>
+            <input type="number" id="prazo" placeholder="0">
+        </div>
+
+        <div class="form-group">
+            <label for="taxa">Taxa (%)</label>
+            <input type="text" id="taxa" inputmode="numeric" placeholder="">
+        </div>
+
+        <button id="btn-calcular">Calcular Melhor Chute</button>
+
+        <div id="resultados-container" class="results-box" style="display: none;">
+            <div class="result-item">
+                <span>Saldo Devedor:</span>
+                <span class="value" id="res-saldo">-</span>
+            </div>
+            <div class="result-item">
+                <span>Taxa Utilizada:</span>
+                <span class="value" id="res-taxa-media">-</span>
+            </div>
+            <div class="result-item">
+                <span>Range Seguro (Coberto pelos 15%):</span>
+                <span class="value" id="res-faixa-segura">-</span>
+            </div>
+            <div id="alerta-box"></div>
+        </div>
+
+        <div class="footer">
+            Desenvolvido com JavaScript Puro — Processamento 100% nativo e offline.
+        </div>
+    </div>
+
+    <script>
+        
+        const TAXA_PADRAO = 1.55;
+        document.getElementById('taxa').placeholder = TAXA_PADRAO.toFixed(2).replace('.',',');
+
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+            }
+            document.getElementById('btn-calcular').click();
+        })
+        
+          
+        function calculatePV(pmt, n, rate) {
+            if (rate === 0) return pmt * n;
+            return pmt * (1 - Math.pow(1 + rate, -n)) / rate;
+        }
+
+        function findRate(pmt, n, pv) {
+            let low = 0.00001;
+            let high = 1.0;
+            let mid = 0;
+            for (let i = 0; i < 100; i++) {
+                mid = (low + high) / 2;
+                let guessPv = calculatePV(pmt, n, mid);
+                if (Math.abs(guessPv - pv) < 0.01) return mid;
+                if (guessPv > pv) {
+                    low = mid;
+                } else {
+                    high = mid;
+                }
+            }
+            return mid;
+        }
+
+        const formatBRL = (value) => {
+            return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
+        };
+
+        const formatPct = (value) => {
+            return value.toFixed(2).replace('.', ',') + '%';
+        };
+
+        const inputParcela = document.getElementById('parcela');
+        inputParcela.addEventListener('input', function(e) {
+            let valor = e.target.value.replace(/\D/g, '');
+
+            if (valor === '') {
+                e.target.value = '';
+                return;
+            }
+
+            let numero = parseInt(valor, 10) /100;
+            e.target.value = numero.toLocaleString('pt-Br', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        });
+
+        const inputTaxa = document.getElementById('taxa');
+        inputTaxa.addEventListener('input', function(e) {
+            let valor = e.target.value.replace(/\D/g, '');
+
+            if (valor === '') {
+                e.target.value = '';
+                return;
+            }
+
+            let numero = parseInt(valor, 10) /100;
+            e.target.value = numero.toLocaleString('pt-Br', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        });
+
+        document.getElementById('btn-calcular').addEventListener('click', function () {
+            document.getElementById('parcela').focus();
+            
+            const parcelaInput = document.getElementById('parcela').value;
+            const prazoInput = document.getElementById('prazo').value;
+            const taxaInput = document.getElementById('taxa').value;
+            const alertaBox = document.getElementById('alerta-box');
+            const resContainer = document.getElementById('resultados-container');
+
+            if (!parcelaInput || !prazoInput) {
+                resContainer.style.display = 'block';
+                alertaBox.className = 'alert alert-warning';
+                alertaBox.innerHTML = 'Por favor, preencha todos os campos antes de calcular.';
+                return;
+            }
+
+            try {
+                const parcelaLimpa = parcelaInput.replace(/\./g, '').replace(',', '.');
+                const parcela = parseFloat(parcelaLimpa);
+                const prazo = parseInt(prazoInput);
+
+                let taxaFinal;
+                if (taxaInput.trim() === '') {
+                    taxaFinal = TAXA_PADRAO /100.0;
+                } else {
+                    taxaFinal = (parseFloat(taxaInput.replace(/\./g, '').replace(',', '.')))/ 100.0;
+                }
+                
+                const saldoChute = calculatePV(parcela, prazo, taxaFinal);
+
+                const saldoTeto = saldoChute * 1.15;
+                const saldoPiso = saldoChute * 0.85;
+
+                const taxaLimiteTeto = findRate(parcela, prazo, saldoTeto);
+                const taxaLimitePiso = findRate(parcela, prazo, saldoPiso);
+
+                // Atualização da Tela
+                document.getElementById('res-saldo').innerText = formatBRL(saldoChute);
+                document.getElementById('res-taxa-media').innerText = formatPct(taxaFinal * 100);
+                document.getElementById('res-faixa-segura').innerText = `De ${formatPct(taxaLimiteTeto * 100)} a ${formatPct(taxaLimitePiso * 100)}`;
+
+                
+                alertaBox.className = 'alert alert-success';
+                alertaBox.innerHTML = 'Cálculo realizado com sucesso.';
+
+                resContainer.style.display = 'block'
+
+                // Alertas de Margem
+            } catch (error) {
+                resContainer.style.display = 'block';
+                alertaBox.className = 'alert alert-danger';
+                alertaBox.innerHTML = 'Erro ao calcular. Verifique os valores inseridos.';
+                console.error(error);
+            }
+        });
+
+        const camposEntrada = ['parcela', 'prazo', 'taxa'];
+
+
+
+        camposEntrada.forEach(id => {
+            document.getElementById(id).addEventListener('input', function() {
+                document.getElementById('resultados-container').style.display = 'none';
+            })
+        })
+    </script>
+
+</body>
+
+</html>
