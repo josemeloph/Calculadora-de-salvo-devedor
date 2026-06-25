@@ -1,350 +1,490 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Saldo Devedor para PCD</title>
+    <title>PCD - Informações Bancos</title>
     <style>
         :root {
-            --primary-color: #1e3a8a;
-            --primary-hover: #1d4ed8;
-            --bg-color: #f8fafc;
+            --bb-blue: #2242b3;
+            --bb-blue-dark: #1a328f;
+            --bb-blue-light: #e6ecfa; /* Fundo do botão ativo */
+            --bb-yellow: #ffea00;
+            --bg-body: #eff2f6;
             --card-bg: #ffffff;
-            --text-color: #334155;
-            --border-color: #e2e8f0;
-            --success: #15803d;
-            --success-bg: #f0fdf4;
-            --danger: #b91c1c;
-            --danger-bg: #fef2f2;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            --text-main: #333333;
+            --text-muted: #666666;
+            --border-color: #dadddf;
         }
 
         body {
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            padding: 40px 20px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
             display: flex;
-            justify-content: center;
+            flex-direction: column;
             align-items: center;
-            min-height: 100vh;
         }
 
-        .container {
+        /* --- ESTILOS DO NOVO CABEÇALHO (HEADER) --- */
+        .site-header {
             width: 100%;
-            max-width: 600px;
-            background: var(--card-bg);
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-            border: 1px solid var(--border-color);
+            background-color: #ffffff;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
         }
 
-        h1 {
-            color: var(--primary-color);
-            font-size: 24px;
-            margin-bottom: 8px;
-            text-align: center;
-        }
-
-        p.subtitle {
-            text-align: center;
-            color: #64748b;
-            font-size: 14px;
-            margin-bottom: 24px;
-        }
-
-        .form-group {
-            margin-bottom: 16px;
-        }
-
-        label {
-            display: block;
-            font-size: 14px;
-            font-weight: 600;
-            margin-bottom: 6px;
-            color: #475569;
-        }
-
-        input {
+        .header-content {
             width: 100%;
-            padding: 10px 12px;
-            border: 1px solid var(--border-color);
-            border-radius: 6px;
-            font-size: 15px;
-            outline: none;
-            transition: border-color 0.2s;
+            max-width: 1200px;
+            padding: 10px 20px;
+            box-sizing: border-box;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 30px;
         }
 
-        input:focus {
-            border-color: var(--primary-color);
-            box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.1);
+        /* Área da Logo */
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
         }
 
-        button {
-            width: 100%;
-            background-color: var(--primary-color);
+        .logo-icon {
+            background-color: var(--bb-blue);
             color: white;
-            padding: 12px;
-            border: none;
+            font-weight: bold;
+            font-size: 16px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-text {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.1;
+        }
+
+        .logo-subtitle {
+            font-size: 10px;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        .logo-title {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        /* Navegação Principal */
+        .main-nav {
+            display: flex;
+            gap: 10px;
+        }
+
+        .nav-item {
+            text-decoration: none;
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 600;
+            padding: 8px 16px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .nav-item:hover {
+            background-color: #f5f5f5;
+        }
+
+        .nav-item.active {
+            background-color: var(--bb-blue-light);
+            color: var(--bb-blue);
+        }
+
+        /* Sub-Header (Barra de Atualização) */
+        .sub-header {
+            width: 100%;
+            max-width: 1200px;
+            padding: 10px 20px;
+            box-sizing: border-box;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .last-update-badge {
+            background-color: #ffffff;
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            font-size: 12px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* --- FIM DOS ESTILOS DO CABEÇALHO --- */
+
+        .dashboard-container {
+            width: 100%;
+            max-width: 1200px;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .search-panel {
+            background-color: var(--bb-blue);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 24px;
+            color: white;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .search-panel h2 {
+            margin: 0 0 5px 0;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .search-panel p {
+            margin: 0 0 15px 0;
+            font-size: 13px;
+            color: #d1dbff;
+        }
+
+        .search-input-wrapper {
+            background-color: var(--bb-blue-dark);
+            padding: 15px;
+            border-radius: 8px;
+            display: flex;
+        }
+
+        #searchInput {
+            width: 100%;
+            padding: 12px 15px;
+            font-size: 14px;
+            border: 1px solid transparent;
             border-radius: 6px;
+            box-sizing: border-box;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        #searchInput:focus {
+            border-color: var(--bb-yellow);
+            box-shadow: 0 0 0 2px rgba(255, 234, 0, 0.3);
+        }
+
+        .results-header {
             font-size: 16px;
             font-weight: 600;
-            cursor: pointer;
-            margin-top: 12px;
-            transition: background-color 0.2s;
+            margin-bottom: 15px;
+            color: var(--text-main);
         }
 
-        button:hover {
-            background-color: var(--primary-hover);
+        .results {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 16px;
         }
 
-        .results-box {
-            margin-top: 24px;
-            padding-top: 20px;
-            border-top: 2px dashed var(--border-color);
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+            position: relative;
         }
 
-        .result-item {
+        .card-header {
             display: flex;
             justify-content: space-between;
-            margin-bottom: 10px;
-            font-size: 16px;
+            align-items: flex-start;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px dashed var(--border-color);
         }
 
-        .result-item span.value {
-            font-weight: 700;
-            color: var(--primary-color);
-        }
-
-        .alert {
-            margin-top: 16px;
-            padding: 12px 16px;
-            border-radius: 6px;
+        .card h3 {
+            margin: 0;
             font-size: 15px;
+            color: var(--text-main);
             font-weight: 600;
-            text-align: center;
+            line-height: 1.3;
+            max-width: 80%;
         }
 
-        .alert-success {
-            background-color: var(--success-bg);
-            color: var(--success);
-            border: 1px solid #bbf7d0;
-        }
-
-        .alert-danger {
-            background-color: var(--danger-bg);
-            color: var(--danger);
-            border: 1px solid #fecaca;
-        }
-
-        .alert-warning {
-            background-color: #fffbeb;
-            color: #b45309;
-            border: 1px solid #fef3c7;
-        }
-
-        .footer {
-            margin-top: 20px;
-            text-align: center;
+        .ispb-tag {
+            background-color: #fff9c4;
+            color: #856404;
+            border: 1px solid #ffeb3b;
+            padding: 3px 8px;
+            border-radius: 12px;
             font-size: 11px;
-            color: #94a3b8;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .info-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            font-size: 12px;
+        }
+
+        .info-item {
+            background-color: var(--bg-body);
+            padding: 10px;
+            border-radius: 6px;
+        }
+
+        .info-label {
+            color: var(--text-muted);
+            font-size: 11px;
+            text-transform: uppercase;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            color: var(--text-main);
+            font-weight: 500;
+            line-height: 1.5;
+        }
+
+        .info-value a {
+            color: var(--bb-blue);
+            text-decoration: none;
+            word-break: break-all;
+        }
+       
+        .info-value a:hover {
+            text-decoration: underline;
+        }
+
+        .obs-box {
+            margin-top: 10px;
+            padding: 8px;
+            background-color: #e8f0fe;
+            border-left: 3px solid var(--bb-blue);
+            font-size: 11px;
+            color: #1a73e8;
+            border-radius: 0 4px 4px 0;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 850px) {
+            .header-content {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            .main-nav {
+                flex-wrap: wrap;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .results {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
-
 <body>
 
-    <div class="container">
-        <h1>Calculadora de Saldo Devedor</h1>
-        <p class="subtitle">Preencha apenas com as informações que você possui</p>
-
-        <div class="form-group">
-            <label for="parcela">Valor da Parcela (R$)</label>
-            <input type="text" id="parcela" inputmode="numeric" placeholder="0,00">
-        </div>
-
-        <div class="form-group">
-            <label for="prazo">Prazo Restante (Meses)</label>
-            <input type="number" id="prazo" placeholder="0">
-        </div>
-
-        <div class="form-group">
-            <label for="taxa">Taxa (%)</label>
-            <input type="text" id="taxa" inputmode="numeric" placeholder="">
-        </div>
-
-        <button id="btn-calcular">Calcular Melhor Chute</button>
-
-        <div id="resultados-container" class="results-box" style="display: none;">
-            <div class="result-item">
-                <span>Saldo Devedor:</span>
-                <span class="value" id="res-saldo">-</span>
+    <header class="site-header">
+        <div class="header-content">
+           
+            <div class="logo-area">
+                <!--
+                <div class="logo-icon">PCD</div>
+                -->
+                <div class="logo-text">
+                    <span class="logo-subtitle">PLATAFORMA</span>
+                    <span class="logo-title">PCD Help</span>
+                </div>
             </div>
-            <div class="result-item">
-                <span>Taxa Utilizada:</span>
-                <span class="value" id="res-taxa-media">-</span>
-            </div>
-            <div class="result-item">
-                <span>Range Seguro (Coberto pelos 15%):</span>
-                <span class="value" id="res-faixa-segura">-</span>
-            </div>
-            <div id="alerta-box"></div>
+
+            <nav class="main-nav">
+                <a href="index.html" class="nav-item active">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
+                    Informações Bancos
+                </a>
+                <a href="saldo-devedor.html" class="nav-item">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2" ry="2"></rect><rect x="9" y="9" width="6" height="6"></rect><line x1="9" y1="1" x2="9" y2="4"></line><line x1="15" y1="1" x2="15" y2="4"></line><line x1="9" y1="20" x2="9" y2="23"></line><line x1="15" y1="20" x2="15" y2="23"></line><line x1="20" y1="9" x2="23" y2="9"></line><line x1="20" y1="14" x2="23" y2="14"></line><line x1="1" y1="9" x2="4" y2="9"></line><line x1="1" y1="14" x2="4" y2="14"></line></svg>
+                    Calculadora de Saldo Devedor
+                </a>
+                <!--
+                <a href="#" class="nav-item">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                    Calculadora de Troco
+                </a>
+                -->
+            </nav>
+
         </div>
 
-        <div class="footer">
-            Desenvolvido com JavaScript Puro — Processamento 100% nativo e offline.
+        <div class="sub-header">
+            <div class="last-update-badge">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" 
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                Última atualização: 25/06/2026, 13:22
+            </div>
         </div>
-    </div>
+    </header>
+
+    <main class="dashboard-container">
+
+        <div class="search-panel">
+            <h2>PAINEL DE BUSCA - INSTITUIÇÕES</h2>
+            <p>Busque por nome do banco ou pelo número do ISPB.</p>
+           
+            <div class="search-input-wrapper">
+                <input type="text" id="searchInput" placeholder="Digite as primeiras letras do nome ou o ISPB...">
+            </div>
+        </div>
+
+        <div class="results-header" id="resultsCount">
+            Instituições Disponíveis
+        </div>
+
+        <div class="results" id="resultsContainer">
+            </div>
+
+    </main>
 
     <script>
-        
-        const TAXA_PADRAO = 1.55;
-        document.getElementById('taxa').placeholder = TAXA_PADRAO.toFixed(2).replace('.',',');
+        // --- SCRIPT DOS BANCOS E DA BUSCA ---
+        const bancos = [
+            { nome: "Agibank S.A.", ispb: "10664513", contato: "Capitais - 3004 2221<br>Demais localidades - 0800 602 0022", contrato: "9 ou 10 dígitos" },
+            { nome: "BMG", ispb: "61186680", contato: "0800 724 2101<br>Ouvidoria - 0800 723 2044", contrato: "9 dígitos" },
+            { nome: "BNP Paribas", ispb: "1522368", contato: "Ouvidoria - 0800 771 9999<br>E-mail - ouvidoria@br.bnpparibas.com", contrato: "10 a 13 dígitos" },
+            { nome: "Bradesco", ispb: "60746948", contato: "Capitais - 4002 0022<br>Demais localidades - 0800 570 0022<br>Whatsapp - 11 3335 0237<br>Alô Bradesco - 0800 704 8383", contrato: "8 a 12 dígitos" },
+            { nome: "Bradesco Financiamentos", ispb: "72707996", contato: "Capitais - 4002 0022<br>Demais localidades - 0800 570 0022<br>Whatsapp - 11 3335 0237<br>Alô Bradesco - 0800 704 8383", contrato: "", obs: "Carteira cedida para Digio" },
+            { nome: "BRB", ispb: "208", contato: "Capitais - 4002 6161<br>Demais localidades - 0800 061 3030<br>Ouvidoria - 0800 642 1105<br>Email - consignado@brb.com.br", contrato: "Ele é formado por AAAACCCCCCC<br>A - Ano que foi contratado<br>C - Número do contrato (7 dígitos)" },
+            { nome: "BRB Financiamentos", ispb: "33136888", contato: "Capitais - 4002 6161<br>Demais localidades - 0800 061 3030<br>Ouvidoria - 0800 642 1105<br>Email - consignado@brb.com.br", contrato: "10 dígitos" },
+            { nome: "Caixa Econômica Federal", ispb: "360305", contato: "Capitais - 4004 0104<br>Demais localidades - 0800 104 0104<br>Ouvidoria - 0800 721 0738", contrato: "Ele é formado por RR.AAAA.TTT.CCCCCCC-DD<br>R - Regional<br>A - Número da Agência<br>T - Tipo de Contrato (consignado é 110)<br>C - Número do contrato (7 dígito com zeros à esquerda)<br>D - Dígito verificador" },
+            { nome: "Crefisa", ispb: "61033106", contato: "11 3003 3376<br>0800 273 3376<br>Ouvidoria - 0800 703 8891", contrato: "9 a 11 dígitos<br>Geralmente começa com 9700" },
+            { nome: "C6 Consig", ispb: "61348538", contato: "Capitais - 3003 6206<br>Demais localidades - 0800 770 6206<br>Ouvidoria - 0800 660 6060", contrato: "10 a 12 dígitos" },
+            { nome: "Daycoval", ispb: "62232889", contato: "WhatsApp - 11 99111 6583<br>Ouvidoria - 0800 777 0900", contrato: "Ele é formado por TTCCCCCCCAA<br>T - Convênio (20 ou 25 é Órgão Público, 50 ou 55 é INSS)<br>C - Número do contrato (pode ter de 7 a 9 dígitos)<br>A - Ano que foi contratado" },
+            { nome: "DigiMais", ispb: "92874270", contato: "Capitais - 4020 3300<br>Demais - 0800 646 7676", contrato: "7 a 8 dígitos" },
+            { nome: "Digio", ispb: "27098060", contato: "São Paulo - 3003 8734<br>Demais localidades - 0800 333 8734", contrato: "9, 10 ou 12 dígitos" },
+            { nome: "Inbursa", ispb: "04866275", contato: "SAC - 11 3030 4444<br>0800 641 4444", contrato: "Padrão 1: AAAACCCCCCCCCCC<br>A - Ano que foi contratado<br>C - Número do contrato (11 dígitos)<br><br>Padrão 2: LLLCCCCCCCCCC<br>L - Letras (geralmente QUA, FIN, DIG, CTC ou BYX)<br>C - Número do contrato (10 dígitos com zeros à esquerda)<br><br>Padrão 3: 9 a 13 dígitos" },
+            { nome: "Itaú", ispb: "60701190", contato: "Capitais - 4004 4828<br>Demais localidades - 0800 970 4828<br>Ouvidoria - 0800 570 0011<br>SAC - 0800 728 0728<br>Whatsapp - 11 4004 828", contrato: "8 a 20 dígitos<br>Pode conter letra no final" },
+            { nome: "Itaú Consignado", ispb: "33885724", contato: "Capitais - 4004 4828<br>Demais localidades - 0800 970 4828<br>SAC - 0800 728 0728<br>Ouvidoria - 0800 570 0011<br>Whatsapp - 11 4004 828", contrato: "9 ou 10 dígitos" },
+            { nome: "Inter", ispb: "416968", contato: "Capitais - 3003 4070<br>Demais - 0800 940 9999<br>Whatsapp - 31 3003 4070", contrato: "7 a 9 dígitos" },
+            { nome: "Mercantil", ispb: "17184037", contato: "Whatsapp e ligação - 0800 7070 398<br>SAC - 0800 89 46 527", contrato: "8 a 14 dígitos" },
+            { nome: "Novo Banco Continental", ispb: "74828799", contato: "SAC - 0800 022 1401<br>Ouvidoria - 0800 722 0373<br>sac@nbcbank.com.br", contrato: "Padrão 1: CCCCCCCCCLLL<br>C - Ano que foi contratado<br>L - Letras (geralmente VLM, LDS ou WNB)<br><br>Padrão 2: LLLCCCCCCCCCC<br>L - Letras (geralmente QUA, FIN, DIG, CTC ou BYX)<br>C - Número do contrato (10 dígitos com zeros à esquerda)<br><br>Padrão 3: 6 a 9 dígitos" },
+            { nome: "Nu Financeira", ispb: "30680829", contato: "0800 591 2117<br>Ouvidoria - 0800 887 0463", contrato: "40 dígitos" },
+            { nome: "Banco PAN", ispb: "59285411", contato: "Capitais - 4002 1687<br>Demais localidades - 0800 776 8686", contrato: "9 ou 10 dígitos<br>Se possuir 11 dígitos, retirar o último" },
+            { nome: "Paraná", ispb: "14388334", contato: "SAC - 0800 645 6090<br>Ouvidoria - 0800 645 6094", contrato: "13 a 15 dígitos<br>Contratos - https://meuscontratos.paranabanco.b.br/" },
+            { nome: "PicPay", ispb: "9516419", contato: "Telefone - 0800 025 8000<br>Ouvidoria - 0800 025 2000", contrato: "9 dígitos" },
+            { nome: "Pine", ispb: "62144175", contato: "Empréstimos Consignados - 0800 772 5283", contrato: "Padrão 1: AAAACCCCCCCCCCC<br>A - Ano que foi contratado<br>C - Número do contrato (11 dígitos)<br><br>Padrão 2: LLLCCCCCCCCCC<br>L - Letras (geralmente QUA, FIN, DIG, CTC ou BYX)<br>C - Número do contrato (10 dígitos com zeros à esquerda)<br><br>Padrão 3: 9 a 13 dígitos" },
+            { nome: "Original", ispb: "92894922", contato: "Capitais - 4004 0800<br>Demais - 0300 777 0800", contrato: "8 a 9 dígitos" },
+            { nome: "Santander", ispb: "90400888", contato: "Capitais - 4004 3535<br>Demais localidades - 0800 702 3535<br>Ouvidoria - 11 3012 0322", contrato: "9 a 12 dígitos" },
+            { nome: "Sicoob", ispb: "02038232", contato: "WhatsApp - 61 4000 1111<br>Demais - 0800 642 0000", contrato: "8 ou 20 dígitos" },
+            { nome: "Sicredi S.A.", ispb: "01181521", contato: "Capitais - 3003 4770<br>Demais - 0800 724 4770", contrato: "8 dígitos" },
+            { nome: "Zema Financeira", ispb: "5351887", contato: "WhatsApp - 34 3669 1010<br>Ouvidoria - 0800 095 6702", contrato: "7 dígitos" }
+        ];
 
-        document.addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') {
-                e.preventDefault();
+        const searchInput = document.getElementById('searchInput');
+        const resultsContainer = document.getElementById('resultsContainer');
+        const resultsCount = document.getElementById('resultsCount');
+
+        function renderResults(lista) {
+            resultsContainer.innerHTML = '';
+           
+            if (lista.length === 0) {
+                resultsContainer.innerHTML = '<p style="color: #666; grid-column: 1/-1;">Nenhuma instituição encontrada.</p>';
+                resultsCount.innerText = '0 resultados';
+                return;
             }
-            document.getElementById('btn-calcular').click();
-        })
-        
-          
-        function calculatePV(pmt, n, rate) {
-            if (rate === 0) return pmt * n;
-            return pmt * (1 - Math.pow(1 + rate, -n)) / rate;
+
+            resultsCount.innerText = `${lista.length} instituição(ões) listada(s)`;
+
+            lista.forEach(banco => {
+                const card = document.createElement('div');
+                card.className = 'card';
+
+                let ispbDisplay = banco.ispb !== "N/A" ? banco.ispb : "-";
+
+                let html = `
+                    <div class="card-header">
+                        <h3>${banco.nome}</h3>
+                        <span class="ispb-tag">ISPB: ${ispbDisplay}</span>
+                    </div>
+                    <div class="info-grid">
+                `;
+               
+                if (banco.contrato && banco.contrato !== "") {
+                    html += `
+                        <div class="info-item">
+                            <div class="info-label">Padrão de Contrato</div>
+                            <div class="info-value">${banco.contrato}</div>
+                        </div>
+                    `;
+                }
+
+                if (banco.contato && banco.contato !== "") {
+                    let contatoFormatado = banco.contato.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank">$1</a>');
+                    html += `
+                        <div class="info-item">
+                            <div class="info-label">Contato</div>
+                            <div class="info-value">${contatoFormatado}</div>
+                        </div>
+                    `;
+                }
+
+                html += `</div>`;
+
+                if (banco.obs) {
+                    let obsFormatada = banco.obs.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank">$1</a>');
+                    html += `<div class="obs-box">${obsFormatada}</div>`;
+                }
+
+                card.innerHTML = html;
+                resultsContainer.appendChild(card);
+            });
         }
 
-        function findRate(pmt, n, pv) {
-            let low = 0.00001;
-            let high = 1.0;
-            let mid = 0;
-            for (let i = 0; i < 100; i++) {
-                mid = (low + high) / 2;
-                let guessPv = calculatePV(pmt, n, mid);
-                if (Math.abs(guessPv - pv) < 0.01) return mid;
-                if (guessPv > pv) {
-                    low = mid;
-                } else {
-                    high = mid;
-                }
-            }
-            return mid;
-        }
-
-        const formatBRL = (value) => {
-            return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
-        };
-
-        const formatPct = (value) => {
-            return value.toFixed(2).replace('.', ',') + '%';
-        };
-
-        const inputParcela = document.getElementById('parcela');
-        inputParcela.addEventListener('input', function(e) {
-            let valor = e.target.value.replace(/\D/g, '');
-
-            if (valor === '') {
-                e.target.value = '';
-                return;
-            }
-
-            let numero = parseInt(valor, 10) /100;
-            e.target.value = numero.toLocaleString('pt-Br', {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
+        searchInput.addEventListener('input', (e) => {
+            const termo = e.target.value.toLowerCase().trim();
+           
+            const filtrados = bancos.filter(banco => {
+                const palavrasNome = banco.nome.toLowerCase().split(' ');
+                const nomeMatch = palavrasNome.some(palavra => palavra.startsWith(termo));
+                const ispbMatch = banco.ispb.startsWith(termo);
+               
+                return nomeMatch || ispbMatch;
             });
+
+            renderResults(filtrados);
         });
 
-        const inputTaxa = document.getElementById('taxa');
-        inputTaxa.addEventListener('input', function(e) {
-            let valor = e.target.value.replace(/\D/g, '');
-
-            if (valor === '') {
-                e.target.value = '';
-                return;
-            }
-
-            let numero = parseInt(valor, 10) /100;
-            e.target.value = numero.toLocaleString('pt-Br', {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
-            });
-        });
-
-        document.getElementById('btn-calcular').addEventListener('click', function () {
-            document.getElementById('parcela').focus();
-            
-            const parcelaInput = document.getElementById('parcela').value;
-            const prazoInput = document.getElementById('prazo').value;
-            const taxaInput = document.getElementById('taxa').value;
-            const alertaBox = document.getElementById('alerta-box');
-            const resContainer = document.getElementById('resultados-container');
-
-            if (!parcelaInput || !prazoInput) {
-                resContainer.style.display = 'block';
-                alertaBox.className = 'alert alert-warning';
-                alertaBox.innerHTML = 'Por favor, preencha todos os campos antes de calcular.';
-                return;
-            }
-
-            try {
-                const parcelaLimpa = parcelaInput.replace(/\./g, '').replace(',', '.');
-                const parcela = parseFloat(parcelaLimpa);
-                const prazo = parseInt(prazoInput);
-
-                let taxaFinal;
-                if (taxaInput.trim() === '') {
-                    taxaFinal = TAXA_PADRAO /100.0;
-                } else {
-                    taxaFinal = (parseFloat(taxaInput.replace(/\./g, '').replace(',', '.')))/ 100.0;
-                }
-                
-                const saldoChute = calculatePV(parcela, prazo, taxaFinal);
-
-                const saldoTeto = saldoChute * 1.15;
-                const saldoPiso = saldoChute * 0.85;
-
-                const taxaLimiteTeto = findRate(parcela, prazo, saldoTeto);
-                const taxaLimitePiso = findRate(parcela, prazo, saldoPiso);
-
-                // Atualização da Tela
-                document.getElementById('res-saldo').innerText = formatBRL(saldoChute);
-                document.getElementById('res-taxa-media').innerText = formatPct(taxaFinal * 100);
-                document.getElementById('res-faixa-segura').innerText = `De ${formatPct(taxaLimiteTeto * 100)} a ${formatPct(taxaLimitePiso * 100)}`;
-
-                
-                alertaBox.className = 'alert alert-success';
-                alertaBox.innerHTML = 'Cálculo realizado com sucesso.';
-
-                resContainer.style.display = 'block'
-
-                // Alertas de Margem
-            } catch (error) {
-                resContainer.style.display = 'block';
-                alertaBox.className = 'alert alert-danger';
-                alertaBox.innerHTML = 'Erro ao calcular. Verifique os valores inseridos.';
-                console.error(error);
-            }
-        });
-
-        const camposEntrada = ['parcela', 'prazo', 'taxa'];
-
-
-
-        camposEntrada.forEach(id => {
-            document.getElementById(id).addEventListener('input', function() {
-                document.getElementById('resultados-container').style.display = 'none';
-            })
-        })
+        renderResults(bancos);
     </script>
-
 </body>
-
 </html>
